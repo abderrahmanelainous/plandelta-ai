@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible problem with a synthetic example.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use only fictional drawings. Keep credentials and private project data out of issues.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the fixture seed and case when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system, Python version and browser

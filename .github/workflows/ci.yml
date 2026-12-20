@@ -1,0 +1,69 @@
+name: Offline checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plantrace-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GEMINI_ENABLED: "false"
+      ALLOW_EXTERNAL_AI: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-compatible.txt
+      - name: Install portable dependencies
+        run: python -m pip install -r requirements-compatible.txt
+      - name: Test geometry, provider boundaries and review
+        run: python -m unittest discover -v
+      - name: Evaluate development cases
+        run: python -m evaluation.benchmark --dev
+      - name: Check startup and SQLite migration
+        run: |
+          python -m backend.api &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry-connrefused --retry 8 http://127.0.0.1:8765/api/health
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_ENABLED: "false"
+      ALLOW_EXTERNAL_AI: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-compatible.txt
+      - run: python -m scripts.fixtures
+      - run: npm install --prefix .browser-tests playwright@1.55.1
+      - run: .browser-tests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the portable UI
+        run: |
+          python -m backend.api &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry-connrefused --retry 8 http://127.0.0.1:8765/api/health
+          NODE_PATH="$PWD/.browser-tests/node_modules" node frontend/journey.cjs
