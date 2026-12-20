@@ -41,7 +41,8 @@ jobs:
           trap 'kill "$server"' EXIT
           curl -fsS --retry-connrefused --retry 8 http://127.0.0.1:8765/api/health
   browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 cannot install Chromium on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       GEMINI_ENABLED: "false"
