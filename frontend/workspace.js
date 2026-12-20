@@ -25,7 +25,7 @@ export const fmt=(n,unit='')=>n==null?'—':Number(n.toFixed(3))+' '+unit
 const opts=(arr,v)=>arr.map(([k,s])=>'<option value="'+esc(k)+'" '+(k===v?'selected':'')+'>'+esc(s)+'</option>').join('')
 const btn=(act,title,icon='',style='',extra='')=>`<button class="${style}" data-act="${esc(act)}" ${extra}>${icon?I(icon):''}${title}</button>`
 const icon=(a,k,t)=>btn(a,'',k,'icon',`title="${t}" aria-label="${t}"`)
-const nav={folder:'Projects',compare:'Compare',table:'Quantities',chat:'Ask PlanTrace',review:'Review log',chart:'Benchmark'}
+const nav={folder:'Projects',compare:'Compare',table:'Quantities',chat:'Ask PlanDelta',review:'Review log',chart:'Benchmark'}
 const colors={resized:'#1665d8',moved:'#8542bb',added:'#00865e',removed:'#d64337',uncertain:'#995004'}
 const $=q=>document.querySelector(q)
 const modal=$('#dialog')
@@ -60,7 +60,7 @@ async function startDemo(){
 function paint(){
  const running=job&&!['failed','ready'].includes(job.status)
  const pane=running?progress():view==='folder'?overview():view==='chart'?benchmark():!result?empty(job?.error||'Choose a project to begin.'):({compare:workspace,table:quantities,chat:ask,review:audit}[view])()
- root.innerHTML=`<div class="shell"><aside><div class="brand"><span>${I('logo')}</span>PlanTrace <small>AI</small></div>
+ root.innerHTML=`<div class="shell"><aside><div class="brand"><span>${I('logo')}</span>PlanDelta <small>AI</small></div>
  <div class="section">Workspace</div><nav>${Object.entries(nav).map(([k,v])=>btn('nav:'+k,v,k,view===k?'active':'',(running?'disabled':'')+' aria-label="'+v+'"')).join('')}</nav>
  <div class="bottom">${btn('settings','Provider settings','settings')}<div class="user"><b>AE</b><div>Abderrahman<small>Local reviewer</small></div></div></div></aside>
  <main><header><div class="crumb">${I('folder')}<select id="project" aria-label="Current project" ${running?'disabled':''}>${opts(projects.map(p=>[p.id,p.name]),project?.id)}</select>${I('right')}<span>${nav[view]}</span></div>
@@ -107,7 +107,7 @@ function canvas(){
 }
 function workspace(){
  const warnings=job.blockers.length?btn('issues',job.blockers.length+' flags','uncertain','warn'):''
- const head=title('Revision comparison',pair?`<select id="sheet" aria-label="Sheet">${opts(result.sheets.map((s,i)=>[i,s.sheet]),idx)}</select><span class="sep">/</span>${esc(result.pages.find(p=>p.id===pair.A).title||'Drawing')} <span class="sep">·</span> Rev A → Rev B`:'Sheet pairing needs review',warnings+btn('trace','Run details','clock','outline')+exportBtn())
+ const head=title('Revision comparison',pair?`<select id="sheet" aria-label="Sheet">${opts(result.sheets.map((s,i)=>[i,s.sheet]),idx)}</select><span class="sep">/</span>${esc(result.pages.find(p=>p.id===pair.A).title||'Drawing')} <span class="sep">·</span> <span class="rev">Rev A → Rev B</span>`:'Sheet pairing needs review',warnings+btn('trace','Run details','clock','outline')+exportBtn())
  if(!pair)return head+`<div class="box pad"><h2>No reliable comparison</h2>${job.blockers.map(s=>'<p>'+esc(s)+'</p>').join('')}${result.pages.map(p=>btn('page:'+p.id,esc(p.id),'file','outline')).join('')}</div>`
  const items=list()
  const c=items.find(v=>v.id===selected)
@@ -122,14 +122,20 @@ function workspace(){
  <div class="reviewfoot"><div class="row"><b>Review progress</b><span>${result.changes.length+result.quantities.length-job.pending.length} / ${result.changes.length+result.quantities.length}</span></div>
  <progress value="${result.changes.length+result.quantities.length-job.pending.length}" max="${result.changes.length+result.quantities.length}"></progress>${btn('nav:review','Open review log','review','outline wide')}</div></section></div>`
 }
-function details(c){return `<div class="details"><h3>${c.kind} ${esc(c.label)}</h3><p>${esc(c.reason)}</p>${['A','B'].map(k=>c[k]?btn('page:'+c[k].id,'Rev '+k+' · '+esc(c[k].id),'file','link'):'<p>Absent in '+k+'</p>').join('')}<div>${btn('decide:'+c.id,'Review finding','review','primary wide')}</div></div>`}
+function changeMeasure(c) {
+ const e=c.A||c.B
+ if(e.unit!=='m'||c.delta==null)return ''
+ const sign=c.delta>0?'+':''
+ return '<div class="measure"><span>Length change</span><b>'+sign+fmt(c.delta,'m')+'</b></div>'
+}
+function details(c){return `<div class="details"><h3>${c.kind} ${esc(c.label)}</h3>${changeMeasure(c)}<p>${esc(c.reason)}</p>${['A','B'].map(k=>c[k]?btn('page:'+c[k].id,'Rev '+k+' · '+esc(c[k].id),'file','link'):'<p>Absent in '+k+'</p>').join('')}<div>${btn('decide:'+c.id,'Review finding','review','primary wide')}</div></div>`}
 function quantities(){
  return title('Quantities & BOQ','Revision B minus A · Variance is B minus the bill of quantities.',exportBtn())+
  `<div class="box pad"><div class="overflow"><table><thead><tr>${['Category','Unit','A','B','Delta','BOQ','Variance','Status','Review'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${result.quantities.map(q=>`<tr><td><b>${esc(q.kind)}</b></td><td>${esc(q.unit)}</td>${['A','B','delta','boq','variance'].map(k=>'<td>'+fmt(q[k])+'</td>').join('')}<td><span class="${q.status==='match'?'good':'bad'}">${q.status}</span></td><td>${btn('decide:'+q.id,job.decisions[q.id]?.decision||'Review','review','link')}</td></tr>`).join('')}</tbody></table></div>
  <h3>Calibration</h3>${result.pages.filter(p=>p.calibration).map(p=>btn('page:'+p.id,esc(p.id)+' · '+p.calibration.status+' · '+p.calibration.anchors.length+' anchors','target','outline')).join(' ')}
  <h3>BOQ source rows</h3>${result.boq.map(v=>'<p>'+esc([v.id,v.item,v.label,fmt(v.amount),v.unit,'Rev '+v.revision].join(' · '))+'</p>').join('')||'<p>No BOQ attached.</p>'}</div>`
 }
-function ask(){return title('Ask PlanTrace','Answers cite records from this comparison.')+`<div class="box pad"><h2>${I('spark')} Evidence search</h2><form id="ask"><div class="actions"><input name="q" required maxlength="350" aria-label="Question" placeholder="Ask about a sheet, quantity or specification…">${btn('','Ask','','primary')}</div>${job.optin?consent():''}</form>
+function ask(){return title('Ask PlanDelta','Answers cite records from this comparison.')+`<div class="box pad"><h2>${I('spark')} Evidence search</h2><form id="ask"><div class="actions"><input name="q" required maxlength="350" aria-label="Question" placeholder="Ask about a sheet, quantity or specification…">${btn('','Ask','','primary')}</div>${job.optin?consent():''}</form>
  <div class="examples">${['What changed on sheet A-101?', "Which entries in the BOQ don’t match revision B?",'What does the specification say about door D2?', 'Can we measure a wall if the scale is invalid?'].map(q=>btn('example:'+q,q,'','outline')).join('')}</div>
  ${qa?`<h3>${esc(qa.q)}</h3><p>${esc(qa.provider.mode)} · ${esc(qa.provider.status)}</p><p>${esc(qa.caution)}</p>${qa.answer.map(v=>`<div class="row">${esc(v.text)}${btn('cite:'+v.id,esc(v.id),'file','link')}</div>`).join('')}`:''}</div>`}
 function audit(){
@@ -204,7 +210,7 @@ async function action(a){
  if(k==='decide')decide(v)
  if(k==='example'){$('[name=q]').value=v;await question(v)}
  if(k==='cite'){if(find(v))decide(v);else sourcePage(v)}
- if(k==='export')show('Export comparison',`<p>${job.released?'Review released.':'Draft only · '+job.pending.length+' pending · '+job.blockers.length+' blockers'}</p>${(job.released?['reviewed','draft']:['draft']).map(t=>['pdf','csv'].map(ext=>`<a class="outline file" download="PlanTrace-${t}.${ext}" href="${jobpath()}/${t}.${ext}">${I('export')}${t} · ${ext.toUpperCase()}</a>`).join('')).join('')}`)
+ if(k==='export')show('Export comparison',`<p>${job.released?'Review released.':'Draft only · '+job.pending.length+' pending · '+job.blockers.length+' blockers'}</p>${(job.released?['reviewed','draft']:['draft']).map(t=>['pdf','csv'].map(ext=>`<a class="outline file" download="PlanDelta-${t}.${ext}" href="${jobpath()}/${t}.${ext}">${I('export')}${t} · ${ext.toUpperCase()}</a>`).join('')).join('')}`)
 }
 async function question(q){
  const optin=!!$('[name=optin]')?.checked
@@ -258,7 +264,7 @@ export async function mount(el,bootstrap){
  if(b.id==='sheet'){idx=Number(b.value);pair=result.sheets[idx];selected='';filter='all';reset();paint()}
  if(b.id==='project')guard(()=>openProject(b.value))
  })
- root.innerHTML='<div class="empty">Opening PlanTrace…</div>'
+ root.innerHTML='<div class="empty">Opening PlanDelta…</div>'
  try{
   ;[health,projects,metrics]=bootstrap||await Promise.all(['/api/health','/api/projects','/api/metrics'].map(u=>api(u)))
   if(!projects.length)await startDemo()

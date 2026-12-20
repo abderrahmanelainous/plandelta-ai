@@ -82,7 +82,7 @@ python -m evaluation.benchmark --dev
 python -m evaluation.benchmark
 ~~~
 
-With Playwright installed, start a disposable server using a fresh PLANTRACE_DATA directory, generate the default seed and run the following from a second shell in the project directory. The journey creates demo projects and review events. Set BROWSER_CHANNEL=chrome to use an existing Chrome installation. Otherwise install Playwright Chromium separately. CAPTURE=1 refreshes the two screenshots.
+With Playwright installed, start a disposable server using a fresh PLANDELTA_DATA directory, generate the default seed and run the following from a second shell in the project directory. The journey creates demo projects and review events. Set BROWSER_CHANNEL=chrome to use an existing Chrome installation. Otherwise install Playwright Chromium separately. CAPTURE=1 refreshes the two screenshots.
 
 ~~~bash
 python -m scripts.fixtures
@@ -93,8 +93,12 @@ The [evaluation report](../evaluation/report.md) and [machine-readable results](
 
 ## Storage and remote work
 
-No public deployment is required. In a private Codespace, use the Linux commands, keep port 8765 private, and forward it to localhost in your editor. For a browser-only private Codespaces URL, set PLANTRACE_PRIVATE_HOST to the exact forwarded hostname ending in .app.github.dev without a scheme or slash before launching. Set it only for your own private workspace. Do not expose the server publicly. This workflow has not been exercised here. Store credentials only as protected repository-specific Codespaces secrets. No secrets belong in the source archive.
+No public deployment is required. In a private Codespace, use the Linux commands, keep port 8765 private, and forward it to localhost in your editor. For a browser-only private Codespaces URL, set PLANDELTA_PRIVATE_HOST to the exact forwarded hostname ending in .app.github.dev without a scheme or slash before launching. Set it only for your own private workspace. Do not expose the server publicly. This workflow has not been exercised here. Store credentials only as protected repository-specific Codespaces secrets. No secrets belong in the source archive.
 
-The portable environment is the smaller option. Data defaults to data/local or the PLANTRACE_DATA directory set before launch. Previews render on demand. Files with the same SHA256, project and role reuse the same document. Analysis snapshots and decisions accumulate. To manage demo storage stop the server and run `python -m scripts.reset_demo` to list eligible projects. Use `python -m scripts.reset_demo --id DEMO_ID --confirm` only to erase that generated project and its review history. It rejects changed source sets and regular user projects. Keep backups of any work you want to retain.
+The portable environment is the smaller option. Data defaults to data/local or the PLANDELTA_DATA directory set before launch. Previews render on demand. Files with the same SHA256, project and role reuse the same document. Analysis snapshots and decisions accumulate. To manage demo storage stop the server and run `python -m scripts.reset_demo` to list eligible projects. Use `python -m scripts.reset_demo --id DEMO_ID --confirm` only to erase that generated project and its review history. It rejects changed source sets and regular user projects. Keep backups of any work you want to retain.
 
-If a run stalls after a crash, restart and allow the four-minute job lease to expire. Check Run details for provider or OCR limitations. For an occupied port set PLANTRACE_PORT to an unused local port. A release blocked by a missing scale or ambiguous sheet requires corrected inputs and a new comparison.
+If a run stalls after a crash, restart and allow the four-minute job lease to expire. Check Run details for provider or OCR limitations. For an occupied port set PLANDELTA_PORT to an unused local port. A release blocked by a missing scale or ambiguous sheet requires corrected inputs and a new comparison.
+
+## Upgrading an existing workspace
+
+PlanDelta AI opens an existing plantrace.db in place. New workspaces use plandelta.db. Configuration still accepts the legacy PLANTRACE_ environment variables. The new PLANDELTA_ variables take precedence.

@@ -14,7 +14,7 @@ async def lifespan(app):
     s.start_worker()
     yield
 
-app=FastAPI(title='PlanTrace AI',version='1.0',lifespan=lifespan)
+app=FastAPI(title='PlanDelta AI',version='1.0',lifespan=lifespan)
 @app.middleware('http')
 async def guard(req:Request,call_next):
     if not allowed(req.headers,req.method):return JSONResponse({'error':'Use localhost'},403)

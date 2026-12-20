@@ -1,4 +1,4 @@
-# Contributing to PlanTrace AI
+# Contributing to PlanDelta AI
 
 Use the [local setup](docs/setup.md) and run the offline tests before opening a pull request.
 

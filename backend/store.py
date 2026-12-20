@@ -7,7 +7,16 @@ from .extraction import validate
 from .quantities import parse_boq
 from .provider import ROOT
 
-DATA=Path(os.environ.get('PLANTRACE_DATA',ROOT/'data'/'local')).resolve()
+DATA = Path(os.getenv("PLANDELTA_DATA") or os.getenv("PLANTRACE_DATA") or ROOT / "data" / "local").resolve()
+
+
+def database_path() -> Path:
+    """Keep existing review history in place when upgrading."""
+    current = DATA / "plandelta.db"
+    previous = DATA / "plantrace.db"
+    return previous if previous.is_file() and not current.exists() else current
+
+
 MAX=5*1024*1024
 def uid():return uuid.uuid4().hex
 class Input(BaseModel):
@@ -34,7 +43,7 @@ class Question(Input):
 
 @contextlib.contextmanager
 def db():
-    con=sqlite3.connect(DATA/'plantrace.db',timeout=10)
+    con=sqlite3.connect(database_path(), timeout=10)
     con.row_factory=sqlite3.Row
     con.execute('PRAGMA foreign_keys=ON')
     try:

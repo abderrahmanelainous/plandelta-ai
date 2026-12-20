@@ -1,4 +1,4 @@
-# PlanTrace AI | Technical report
+# PlanDelta AI | Technical report
 
 ## Question and scope
 

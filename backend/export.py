@@ -24,13 +24,22 @@ def output(job,ext,reviewed):
         for issue in job['blockers']:w.writerow([label,job['id'],r['config'],'blocker',safe(issue)])
         return s.getvalue().encode('utf-8-sig')
     b=io.BytesIO();c=Canvas(b,pagesize=(595,842));y=0
+    c.setTitle('PlanDelta AI - Revision review')
+    c.setAuthor('PlanDelta AI')
     def line(text,bold=False):
         nonlocal y
         for s in textwrap.wrap(str(text),98,break_long_words=True):
             if y<55:
                 if y:c.showPage()
                 c.setFillColor('#12304a');c.rect(0,770,595,72,fill=1,stroke=0)
-                c.setFillColor('#ffffff');c.setFont('Helvetica-Bold',16);c.drawString(35,799,'PlanTrace   /   Revision review                         '+label)
+                c.setFillColor('#63eccd')
+                c.setFont('Helvetica-Bold',18)
+                c.drawString(35,802,'PlanDelta AI')
+                c.setFillColor('#ffffff')
+                c.setFont('Helvetica',10)
+                c.drawString(35,783,'Drawing Revision Analysis & Quantity Verification')
+                c.setFont('Helvetica-Bold',12)
+                c.drawRightString(560,797,label)
                 c.setFont('Helvetica',9);c.setFillColor('#24455a');c.drawString(35,25,'Synthetic-scope decision support only. No engineering approval, safety certification or costing.')
                 y=740
             c.setFont('Helvetica-Bold' if bold else 'Helvetica',10 if bold else 9)

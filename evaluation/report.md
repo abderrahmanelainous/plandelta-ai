@@ -1,4 +1,4 @@
-# PlanTrace offline evaluation
+# PlanDelta offline evaluation
 
 45 independent synthetic comparisons · test · 1.0.0
 

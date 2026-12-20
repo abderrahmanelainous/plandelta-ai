@@ -21,7 +21,7 @@ function Workspace(){
  const {data,isError,refetch}=useQuery({queryKey:['workspace'],queryFn:load,staleTime:Infinity,retry:1})
  useEffect(()=>{if(view.current&&data)void mount(view.current,data)},[data])
  if(isError)return <section role="alert" className="mx-auto mt-16 max-w-md rounded-xl bg-white p-8 shadow-sm">
-  <h1>Unable to open PlanTrace</h1><p>Check the local server, then retry.</p><button onClick={()=>void refetch()}>Retry</button>
+  <h1>Unable to open PlanDelta</h1><p>Check the local server, then retry.</p><button onClick={()=>void refetch()}>Retry</button>
  </section>
  if(!data)return <div role="status" className="p-12 text-center text-slate-700">Loading project evidence…</div>
  return <div ref={view}/>

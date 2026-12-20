@@ -73,7 +73,7 @@ def dispatch(method,path,body=None):
 def allowed(headers,method):
     host=headers.get('Host','')
     origin=headers.get('Origin')
-    remote=os.getenv('PLANTRACE_PRIVATE_HOST','')
+    remote=os.getenv('PLANDELTA_PRIVATE_HOST') or os.getenv('PLANTRACE_PRIVATE_HOST','')
     if remote and re.fullmatch(r'[a-z0-9-]+\.app\.github\.dev',remote) and host in {remote,'localhost:8765','127.0.0.1:8765'} and (not origin or origin=='https://'+remote):
         return method!='POST' or headers.get('Content-Type','').split(';')[0]=='application/json'
     return bool(re.fullmatch(r'(?:127\.0\.0\.1|localhost)(?::\d+)?',host) and (not origin or origin in ['http://'+host,'https://'+host]) and (method!='POST' or headers.get('Content-Type','').split(';')[0]=='application/json'))
@@ -90,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code);self.send_header('Content-Type',mime)
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'")
-        if mime in ('application/pdf','text/csv'):self.send_header('Content-Disposition','attachment; filename="PlanTrace-'+self.path.split('/')[-1]+'"')
+        if mime in ('application/pdf','text/csv'):self.send_header('Content-Disposition','attachment; filename="PlanDelta-'+self.path.split('/')[-1]+'"')
         self.send_header('Content-Length',str(len(data)));self.end_headers()
         try:self.wfile.write(data)
         except OSError:pass
@@ -98,6 +98,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
 if __name__=='__main__':
     s.start_worker()
-    port=int(os.getenv('PLANTRACE_PORT','8765'))
-    print(f'PlanTrace at http://127.0.0.1:{port}',flush=True)
+    port=int(os.getenv('PLANDELTA_PORT') or os.getenv('PLANTRACE_PORT','8765'))
+    print(f'PlanDelta AI at http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

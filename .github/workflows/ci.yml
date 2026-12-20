@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: plantrace-${{ github.ref }}
+  group: plandelta-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

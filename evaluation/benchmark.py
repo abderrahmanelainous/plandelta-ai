@@ -93,7 +93,7 @@ def main(dev=False):
               qa={k:[sum(z['correct'] for z in items if bool(z['target'])==b),sum(bool(z['target'])==b for z in items)] for k,b in [('answer',True),('abstain',False)]},
               failures=[z['seed'] for z in rows if z['missed'] or z['spurious'] or z['missed_symbols']],manifest=rows)
     print(json.dumps({k:v for k,v in data.items() if k not in ['manifest','strata']}))
-    lines=['# PlanTrace offline evaluation','',f"{len(rows)} independent synthetic comparisons · {data['split']} · {VERSION}",'',
+    lines=['# PlanDelta offline evaluation','',f"{len(rows)} independent synthetic comparisons · {data['split']} · {VERSION}",'',
            '| Stratum | Pairs | Detection TP/FP/FN | Change TP/FP/FN | Change F1 | p50/p95 ms |',
            '|---|---:|---:|---:|---:|---:|']
     def counts(v):return '/'.join(str(v[k]) for k in ['tp','fp','fn'])
